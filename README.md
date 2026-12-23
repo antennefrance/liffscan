@@ -39,11 +39,11 @@ liffscan scan <LIFF URL>
 
 ```bash
 # リリースのバイナリ（macOS / Linux）
-curl -fsSL https://github.com/masahirocom/liffscan/releases/latest/download/liffscan-$(uname -s)-$(uname -m).tar.gz | tar xz
+curl -fsSL https://github.com/antennefrance/liffscan/releases/latest/download/liffscan-$(uname -s)-$(uname -m).tar.gz | tar xz
 sudo mv liffscan /usr/local/bin/
 
 # ソースから
-cargo install --git https://github.com/masahirocom/liffscan
+cargo install --git https://github.com/antennefrance/liffscan
 ```
 
 必要なものは自動で用意されます。状態の確認は `liffscan doctor`、事前のダウンロードは `liffscan setup` で行えます。
