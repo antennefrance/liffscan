@@ -105,9 +105,11 @@ struct ScanArgs {
 #[tokio::main]
 async fn main() {
     let cli = Cli::parse();
+    // Ctrl+C でも SIGTERM でも run() を打ち切る。打ち切られた run() の中の Zap / Browser は
+    // drop されるので、ZAP コンテナ・プロセスとブラウザが確実に止まる
     let res = tokio::select! {
         r = run(cli) => r,
-        _ = tokio::signal::ctrl_c() => { eprintln!("\n中断しました。ZAP とブラウザを停止します。"); Ok(130) }
+        _ = shutdown_signal() => { eprintln!("\n中断しました。ZAP とブラウザを停止します。"); Ok(130) }
     };
     match res {
         Ok(code) => std::process::exit(code),
@@ -115,6 +117,22 @@ async fn main() {
             eprintln!("エラー: {e:#}");
             std::process::exit(2);
         }
+    }
+}
+
+async fn shutdown_signal() {
+    #[cfg(unix)]
+    {
+        let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+            .expect("SIGTERM handler");
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {}
+            _ = term.recv() => {}
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = tokio::signal::ctrl_c().await;
     }
 }
 

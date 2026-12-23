@@ -56,15 +56,34 @@ impl Drop for Zap {
     }
 }
 
+/// Docker が使えるか。デーモンが固まっていると `docker info` が返らないので 15 秒で打ち切る
 pub fn docker_ok() -> bool {
-    util::which("docker").is_some()
-        && Command::new("docker")
-            .args(["info", "--format", "{{.ServerVersion}}"])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .map(|s| s.success())
-            .unwrap_or(false)
+    if util::which("docker").is_none() {
+        return false;
+    }
+    let Ok(mut child) = Command::new("docker")
+        .args(["info", "--format", "{{.ServerVersion}}"])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+    else {
+        return false;
+    };
+    let start = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(s)) => return s.success(),
+            Ok(None) if start.elapsed() < Duration::from_secs(15) => {
+                std::thread::sleep(Duration::from_millis(200))
+            }
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                eprintln!("  Docker が応答しないため、ZAP はローカルで起動します");
+                return false;
+            }
+        }
+    }
 }
 
 fn zap_dir() -> PathBuf {

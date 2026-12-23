@@ -201,15 +201,19 @@ impl Session {
         }
     }
 
+    /// ブラウザへの問い合わせは必ず時間制限付きにする（応答が無いと永久に待ってしまうため）
     pub async fn eval(&self, js: &str) -> Value {
-        match self.page.evaluate(js).await {
-            Ok(r) => r.into_value::<Value>().unwrap_or(Value::Null),
-            Err(_) => Value::Null,
+        match tokio::time::timeout(Duration::from_secs(10), self.page.evaluate(js)).await {
+            Ok(Ok(r)) => r.into_value::<Value>().unwrap_or(Value::Null),
+            _ => Value::Null,
         }
     }
 
     pub async fn current_url(&self) -> String {
-        self.page.url().await.ok().flatten().unwrap_or_default()
+        match tokio::time::timeout(Duration::from_secs(5), self.page.url()).await {
+            Ok(Ok(Some(u))) => u,
+            _ => String::new(),
+        }
     }
 
     /// window.liff と LIFF SDK の保存領域（LIFF_STORE:*）の両方からトークンを読む

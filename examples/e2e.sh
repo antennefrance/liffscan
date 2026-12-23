@@ -27,7 +27,9 @@ for c in "${CASES[@]}"; do
   for _ in $(seq 1 50); do curl -sf "http://127.0.0.1:$PORT/liff/" >/dev/null && break; sleep 0.2; done
   rm -rf "$LIFFSCAN_HOME/profile"
   out="$WORK/r-$pattern$secure"
-  "$BIN" scan "http://localhost:$PORT/liff/" --headless --login-timeout 60 -o "$out" </dev/null >"$out.log" 2>&1
+  # 追加の引数は LIFFSCAN_E2E_ARGS で渡せる（例: "--zap local"）
+  # shellcheck disable=SC2086
+  "$BIN" scan "http://localhost:$PORT/liff/" --headless --login-timeout 60 ${LIFFSCAN_E2E_ARGS:-} -o "$out" </dev/null >"$out.log" 2>&1
   kill $mock 2>/dev/null; wait $mock 2>/dev/null
   got=$(python3 -c "
 import json,sys
