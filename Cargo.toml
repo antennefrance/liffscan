@@ -1,0 +1,33 @@
+[package]
+name = "liffscan"
+version = "0.1.0"
+edition = "2021"
+description = "Security scanner for LINE MINI Apps / LIFF apps you own: OWASP ZAP + LINE-auth spoofing tests, with automatic environment setup"
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["security", "line", "liff", "zap", "pentest"]
+categories = ["command-line-utilities", "development-tools::testing"]
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+chromiumoxide = { version = "0.7", default-features = false, features = ["tokio-runtime"] }
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "5"
+flate2 = "1"
+futures = "0.3"
+rand = "0.8"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "cookies", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tar = "0.4"
+tokio = { version = "1", features = ["full"] }
+url = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
