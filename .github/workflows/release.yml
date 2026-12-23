@@ -12,7 +12,8 @@ jobs:
       matrix:
         include:
           - { os: macos-latest, target: aarch64-apple-darwin, name: Darwin-arm64 }
-          - { os: macos-13, target: x86_64-apple-darwin, name: Darwin-x86_64 }
+          # Intel Mac 向けは Apple Silicon ランナーでクロスビルド（macos-13 イメージは廃止済み）
+          - { os: macos-latest, target: x86_64-apple-darwin, name: Darwin-x86_64 }
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, name: Linux-x86_64 }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, name: Linux-aarch64 }
     runs-on: ${{ matrix.os }}
